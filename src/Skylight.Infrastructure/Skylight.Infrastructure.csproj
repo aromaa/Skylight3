@@ -2,8 +2,6 @@
 
 	<PropertyGroup>
 		<TargetFramework>net11.0</TargetFramework>
-		<EFScaffoldModelStage>build</EFScaffoldModelStage>
-		<EFPrecompileQueriesStage>none</EFPrecompileQueriesStage>
 		<DbContextName>Skylight.Infrastructure.SkylightContext</DbContextName>
 	</PropertyGroup>
 
