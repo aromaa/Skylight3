@@ -20,57 +20,15 @@ internal static class ValueTaskExtensions
 			: task.Result;
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	internal static bool TryGetOrSuppressThrowing<T>(this ValueTask<T> task, out T? value, out Awaiter<T> awaiter)
+	internal static async ValueTask<T> ResultOrDefault<T>(this ValueTask<T> task, T defaultValue)
 	{
-		if (task.IsCompletedSuccessfully)
+		try
 		{
-			value = task.Result;
-			awaiter = default;
-
-			return true;
+			return await task.ConfigureAwait(false);
 		}
-		else
+		catch
 		{
-			value = default;
-			awaiter = new Awaiter<T>(task.AsTask());
-
-			return false;
+			return defaultValue;
 		}
-	}
-
-	internal readonly struct Awaiter<T> : ICriticalNotifyCompletion
-	{
-		private readonly Task<T> task;
-		private readonly ConfiguredTaskAwaitable.ConfiguredTaskAwaiter awaitable;
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		internal Awaiter(Task<T> task)
-		{
-			this.task = task;
-			this.awaitable = ((Task)task).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing).GetAwaiter();
-		}
-
-		public bool IsCompleted
-		{
-			[MethodImpl(MethodImplOptions.AggressiveInlining)]
-			get => this.awaitable.IsCompleted;
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public T? GetResult()
-		{
-			this.awaitable.GetResult();
-
-			return this.task.IsCompletedSuccessfully ? this.task.Result : default;
-		}
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void OnCompleted(Action continuation) => this.awaitable.OnCompleted(continuation);
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public void UnsafeOnCompleted(Action continuation) => this.awaitable.UnsafeOnCompleted(continuation);
-
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public Awaiter<T> GetAwaiter() => this;
 	}
 }

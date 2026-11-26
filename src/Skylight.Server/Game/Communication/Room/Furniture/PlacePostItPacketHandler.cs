@@ -80,7 +80,7 @@ internal sealed partial class PlacePostItPacketHandler<T>(IDbContextFactory<Skyl
 
 			user.Client.ScheduleTask(async _ =>
 			{
-				bool canPlace = roomUnit.Room.ScheduleTask(_ =>
+				bool canPlace = await roomUnit.Room.ScheduleTask(_ =>
 				{
 					if (!roomUnit.InRoom || !privateRoom.ItemManager.CanPlaceItem(postItItem.Furniture, location, position, direction, roomUnit.User))
 					{
@@ -95,7 +95,7 @@ internal sealed partial class PlacePostItPacketHandler<T>(IDbContextFactory<Skyl
 					}
 
 					return true;
-				}).TryGetOrSuppressThrowing(out bool canPlaceAwait, out ValueTaskExtensions.Awaiter<bool> canPlaceAwaiter) ? canPlaceAwait : await canPlaceAwaiter;
+				}).ResultOrDefault(false).ConfigureAwait(false);
 
 				if (!canPlace)
 				{
@@ -117,7 +117,7 @@ internal sealed partial class PlacePostItPacketHandler<T>(IDbContextFactory<Skyl
 
 				roomUnit.User.SendAsync(new PostItPlacedOutgoingPacket(postItItem.StripId, postItItem.Count));
 
-				bool placed = roomUnit.Room.ScheduleTask(_ =>
+				bool placed = await roomUnit.Room.ScheduleTask(_ =>
 				{
 					if (!roomUnit.InRoom || !privateRoom.ItemManager.CanPlaceItem(inventoryItem.Furniture, location, position, direction, roomUnit.User))
 					{
@@ -127,7 +127,7 @@ internal sealed partial class PlacePostItPacketHandler<T>(IDbContextFactory<Skyl
 					privateRoom.ItemManager.AddItem(this.wallRoomItemStrategy.CreateWallItem(inventoryItem, privateRoom, location, position));
 
 					return true;
-				}).TryGetOrSuppressThrowing(out bool placeAwait, out ValueTaskExtensions.Awaiter<bool> placeAwaiter) ? placeAwait : await placeAwaiter;
+				}).ResultOrDefault(false).ConfigureAwait(false);
 
 				if (!placed)
 				{

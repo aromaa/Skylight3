@@ -160,16 +160,16 @@ internal sealed class RoomItemManager : IRoomItemManager
 		}
 	}
 
-	public void AddItem(IFloorRoomItem item)
+	public void AddItem(IFloorRoomItem floorItem)
 	{
-		this.AddItemInternal(item);
+		this.AddItemInternal(floorItem);
 
-		if (item.Id.Domain == this.normalRoomItemDomain)
+		if (floorItem.Id.Domain == this.normalRoomItemDomain)
 		{
-			this.floorItemsDatabaseQueue.Add(item);
+			this.floorItemsDatabaseQueue.Add(floorItem);
 		}
 
-		this.room.SendAsync(new ObjectAddOutgoingPacket<RoomItemId>(new ObjectData<RoomItemId>(item.Id, item.Furniture.Id, item.Position.X, item.Position.Y, item.Position.Z, 0, 0, 0, item.GetItemData()), item.Owner.Username));
+		this.room.SendAsync(new ObjectAddOutgoingPacket<RoomItemId>(new ObjectData<RoomItemId>(floorItem.Id, floorItem.Furniture.Id, floorItem.Position.X, floorItem.Position.Y, floorItem.Position.Z, 0, 0, 0, floorItem.GetItemData()), floorItem.Owner.Username));
 	}
 
 	private void AddItemInternal(IFloorRoomItem item)
@@ -181,16 +181,16 @@ internal sealed class RoomItemManager : IRoomItemManager
 		item.OnPlace();
 	}
 
-	public void AddItem(IWallRoomItem item)
+	public void AddItem(IWallRoomItem wallItem)
 	{
-		this.AddItemInternal(item);
+		this.AddItemInternal(wallItem);
 
-		if (item.Id.Domain == this.normalRoomItemDomain)
+		if (wallItem.Id.Domain == this.normalRoomItemDomain)
 		{
-			this.wallItemsDatabaseQueue.Add(item);
+			this.wallItemsDatabaseQueue.Add(wallItem);
 		}
 
-		this.room.SendAsync(new ItemAddOutgoingPacket<RoomItemId>(new ItemData<RoomItemId>(item.Id, item.Furniture.Id, new WallPosition(item.Location.X, item.Location.Y, item.Position.X, item.Position.Y), item.GetItemData()), item.Owner.Username));
+		this.room.SendAsync(new ItemAddOutgoingPacket<RoomItemId>(new ItemData<RoomItemId>(wallItem.Id, wallItem.Furniture.Id, new WallPosition(wallItem.Location.X, wallItem.Location.Y, wallItem.Position.X, wallItem.Position.Y), wallItem.GetItemData()), wallItem.Owner.Username));
 	}
 
 	private void AddItemInternal(IWallRoomItem item)
@@ -248,28 +248,28 @@ internal sealed class RoomItemManager : IRoomItemManager
 		return item;
 	}
 
-	public bool CanPlaceItem(IFloorFurniture furniture, Point3D position, int direction, IUser? source)
+	public bool CanPlaceItem(IFloorFurniture floorFurniture, Point3D position, int direction, IUser? source)
 	{
-		if (this.itemInteractionManager.TryGetHandler(furniture, out Type? handlerType)
+		if (this.itemInteractionManager.TryGetHandler(floorFurniture, out Type? handlerType)
 			&& this.interactionHandlers.TryGetValue(handlerType, out IRoomItemInteractionHandler? value)
-			&& !value.CanPlaceItem(furniture, position.XY))
+			&& !value.CanPlaceItem(floorFurniture, position.XY))
 		{
 			return false;
 		}
 
-		return source?.Id == this.room.Info.Owner.Id && this.ValidItemLocation(furniture, position.XY, direction);
+		return source?.Id == this.room.Info.Owner.Id && this.ValidItemLocation(floorFurniture, position.XY, direction);
 	}
 
-	public bool CanPlaceItem(IWallFurniture furniture, Point2D location, Point2D position, int direction, IUser? source)
+	public bool CanPlaceItem(IWallFurniture wallFurniture, Point2D location, Point2D position, int direction, IUser? source)
 	{
-		if (this.itemInteractionManager.TryGetHandler(furniture, out Type? handlerType)
+		if (this.itemInteractionManager.TryGetHandler(wallFurniture, out Type? handlerType)
 			&& this.interactionHandlers.TryGetValue(handlerType, out IRoomItemInteractionHandler? value)
-			&& !value.CanPlaceItem(furniture, location))
+			&& !value.CanPlaceItem(wallFurniture, location))
 		{
 			return false;
 		}
 
-		return source?.Id == this.room.Info.Owner.Id && this.ValidItemLocation(furniture, location, position, direction);
+		return source?.Id == this.room.Info.Owner.Id && this.ValidItemLocation(wallFurniture, location, position, direction);
 	}
 
 	public bool CanMoveItem(IFloorRoomItem floorItem, Point3D position, int direction, IUser? source = null)
@@ -285,9 +285,9 @@ internal sealed class RoomItemManager : IRoomItemManager
 	public bool CanPickupItem(IFloorRoomItem floorItem, IUser? source = null) => source?.Id == this.room.Info.Owner.Id;
 	public bool CanPickupItem(IWallRoomItem floorItem, IUser? source = null) => source?.Id == this.room.Info.Owner.Id;
 
-	public bool ValidItemLocation(IFloorFurniture furniture, Point2D location, int direction)
+	public bool ValidItemLocation(IFloorFurniture floorFurniture, Point2D location, int direction)
 	{
-		foreach (Point2D point in furniture.GetEffectiveTiles(direction))
+		foreach (Point2D point in floorFurniture.GetEffectiveTiles(direction))
 		{
 			if (!this.room.Map.IsValidLocation(location + point))
 			{
@@ -304,16 +304,16 @@ internal sealed class RoomItemManager : IRoomItemManager
 		return true;
 	}
 
-	public bool ValidItemLocation(IWallFurniture furniture, Point2D location, Point2D position, int direction)
+	public bool ValidItemLocation(IWallFurniture wallFurniture, Point2D location, Point2D position, int direction)
 	{
 		return true;
 	}
 
-	public double GetPlacementHeight(IFloorFurniture item, Point2D location, int direction)
+	public double GetPlacementHeight(IFloorFurniture furniture, Point2D location, int direction)
 	{
 		double z = 0;
 
-		foreach (Point2D point in item.GetEffectiveTiles(direction))
+		foreach (Point2D point in furniture.GetEffectiveTiles(direction))
 		{
 			IRoomTile tile = this.room.Map.GetTile(location + point);
 
@@ -341,23 +341,23 @@ internal sealed class RoomItemManager : IRoomItemManager
 	{
 	}
 
-	public void MoveItem(IFloorRoomItem item, Point2D location, int direction)
+	public void MoveItem(IFloorRoomItem floorItem, Point2D location, int direction)
 	{
-		this.RemoveItemFromTile(item);
+		this.RemoveItemFromTile(floorItem);
 
-		Point3D position = new(location, this.GetPlacementHeight(item.Furniture, location, direction));
+		Point3D position = new(location, this.GetPlacementHeight(floorItem.Furniture, location, direction));
 
-		this.MoveItemInternal(item, position, direction);
+		this.MoveItemInternal(floorItem, position, direction);
 
-		this.room.SendAsync(new ObjectUpdateOutgoingPacket<RoomItemId>(new ObjectData<RoomItemId>(item.Id, item.Furniture.Id, position.X, position.Y, position.Z, direction, 0, 0, item.GetItemData())));
+		this.room.SendAsync(new ObjectUpdateOutgoingPacket<RoomItemId>(new ObjectData<RoomItemId>(floorItem.Id, floorItem.Furniture.Id, position.X, position.Y, position.Z, direction, 0, 0, floorItem.GetItemData())));
 	}
 
-	public void MoveItem(IFloorRoomItem item, Point3D position, int direction)
+	public void MoveItem(IFloorRoomItem floorItem, Point3D position, int direction)
 	{
-		this.RemoveItemFromTile(item);
-		this.MoveItemInternal(item, position, direction);
+		this.RemoveItemFromTile(floorItem);
+		this.MoveItemInternal(floorItem, position, direction);
 
-		this.room.SendAsync(new ObjectUpdateOutgoingPacket<RoomItemId>(new ObjectData<RoomItemId>(item.Id, item.Furniture.Id, position.X, position.Y, position.Z, direction, 0, 0, item.GetItemData())));
+		this.room.SendAsync(new ObjectUpdateOutgoingPacket<RoomItemId>(new ObjectData<RoomItemId>(floorItem.Id, floorItem.Furniture.Id, position.X, position.Y, position.Z, direction, 0, 0, floorItem.GetItemData())));
 	}
 
 	private void MoveItemInternal(IFloorRoomItem item, Point3D position, int direction)
@@ -380,36 +380,36 @@ internal sealed class RoomItemManager : IRoomItemManager
 	{
 	}
 
-	public void RemoveItem(IFloorRoomItem item)
+	public void RemoveItem(IFloorRoomItem floorItem)
 	{
-		if (!this.floorItems.Remove(item.Id))
+		if (!this.floorItems.Remove(floorItem.Id))
 		{
 			return;
 		}
 
-		this.floorItemsDatabaseQueue.Remove(item);
+		this.floorItemsDatabaseQueue.Remove(floorItem);
 
-		this.RemoveItemFromTile(item);
+		this.RemoveItemFromTile(floorItem);
 
-		item.OnRemove();
+		floorItem.OnRemove();
 
-		this.room.SendAsync(new ObjectRemoveOutgoingPacket<RoomItemId>(item.Id, false, 0, 0));
+		this.room.SendAsync(new ObjectRemoveOutgoingPacket<RoomItemId>(floorItem.Id, false, 0, 0));
 	}
 
-	public void RemoveItem(IWallRoomItem item)
+	public void RemoveItem(IWallRoomItem wallItem)
 	{
-		if (!this.wallItems.Remove(item.Id))
+		if (!this.wallItems.Remove(wallItem.Id))
 		{
 			return;
 		}
 
-		this.wallItemsDatabaseQueue.Remove(item);
+		this.wallItemsDatabaseQueue.Remove(wallItem);
 
-		this.RemoveItemFromTile(item);
+		this.RemoveItemFromTile(wallItem);
 
-		item.OnRemove();
+		wallItem.OnRemove();
 
-		this.room.SendAsync(new ItemRemoveOutgoingPacket<RoomItemId>(item.Id, 0));
+		this.room.SendAsync(new ItemRemoveOutgoingPacket<RoomItemId>(wallItem.Id, 0));
 	}
 
 	private void RemoveItemFromTile(IFloorRoomItem item)
@@ -496,8 +496,8 @@ internal sealed class RoomItemManager : IRoomItemManager
 		}
 	}
 
-	public bool TryGetFloorItem(RoomItemId id, [NotNullWhen(true)] out IFloorRoomItem? item) => this.floorItems.TryGetValue(id, out item);
-	public bool TryGetWallItem(RoomItemId id, [NotNullWhen(true)] out IWallRoomItem? item) => this.wallItems.TryGetValue(id, out item);
+	public bool TryGetFloorItem(RoomItemId itemId, [NotNullWhen(true)] out IFloorRoomItem? item) => this.floorItems.TryGetValue(itemId, out item);
+	public bool TryGetWallItem(RoomItemId itemId, [NotNullWhen(true)] out IWallRoomItem? item) => this.wallItems.TryGetValue(itemId, out item);
 
 	public bool TryGetInteractionHandler<T>([NotNullWhen(true)] out T? handler)
 		where T : IRoomItemInteractionHandler

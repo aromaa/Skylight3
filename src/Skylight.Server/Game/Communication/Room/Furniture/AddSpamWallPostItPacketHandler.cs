@@ -95,11 +95,11 @@ internal sealed partial class AddSpamWallPostItPacketHandler<T>(IDbContextFactor
 
 			user.Client.ScheduleTask(async _ =>
 			{
-				bool canPlace = roomUnit.Room.ScheduleTask(_ =>
+				bool canPlace = await roomUnit.Room.ScheduleTask(_ =>
 				{
 					return roomUnit.InRoom && privateRoom.ItemManager.CanPlaceItem(postItItem.Furniture, location, position, direction)
 						&& privateRoom.ItemManager.TryGetInteractionHandler(out IStickyNoteInteractionHandler? handler) && handler.HasStickyNotePole;
-				}).TryGetOrSuppressThrowing(out bool canPlaceAwait, out ValueTaskExtensions.Awaiter<bool> canPlaceAwaiter) ? canPlaceAwait : await canPlaceAwaiter;
+				}).ResultOrDefault(false).ConfigureAwait(false);
 
 				if (!canPlace)
 				{
@@ -121,7 +121,7 @@ internal sealed partial class AddSpamWallPostItPacketHandler<T>(IDbContextFactor
 
 				roomUnit.User.SendAsync(new PostItPlacedOutgoingPacket(postItItem.StripId, postItItem.Count));
 
-				bool placed = roomUnit.Room.ScheduleTask(_ =>
+				bool placed = await roomUnit.Room.ScheduleTask(_ =>
 				{
 					if (!roomUnit.InRoom || !privateRoom.ItemManager.CanPlaceItem(inventoryItem.Furniture, location, position, direction)
 						|| !privateRoom.ItemManager.TryGetInteractionHandler(out IStickyNoteInteractionHandler? handler) || !handler.HasStickyNotePole)
@@ -132,7 +132,7 @@ internal sealed partial class AddSpamWallPostItPacketHandler<T>(IDbContextFactor
 					privateRoom.ItemManager.AddItem(this.wallRoomItemStrategy.CreateWallItem(inventoryItem, privateRoom, location, position, (IStickyNoteRoomItemDataBuilder builder) => builder.Color(color).Text(text)));
 
 					return true;
-				}).TryGetOrSuppressThrowing(out bool placeAwait, out ValueTaskExtensions.Awaiter<bool> placeAwaiter) ? placeAwait : await placeAwaiter;
+				}).ResultOrDefault(false).ConfigureAwait(false);
 
 				if (!placed)
 				{

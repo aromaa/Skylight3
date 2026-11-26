@@ -2,14 +2,14 @@
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<UserSecretsId>cc2c8427-3173-434a-9cb5-3a511fb8b81f</UserSecretsId>
 		<ServerGarbageCollection>true</ServerGarbageCollection>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.5" />
+		<PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.2" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -56,8 +56,7 @@
 		<ProtocolReference Include="WIN63-202111081545-75921380" />
 	</ItemGroup>
 
-	<Target Name="ResolveProtocolReferences"
-			Returns="@(ResolvedProtocolReference)">
+	<Target Name="ResolveProtocolReferences" Returns="@(ResolvedProtocolReference)">
 
 		<ItemGroup>
 			<ResolvedProtocolReference Include="..\submodules\Skylight.Protocol\src\Skylight.Protocol.X\Skylight.Protocol.%(ProtocolReference.Identity)\packets.json" Condition="'%(ProtocolReference.Identity)' != ''">
@@ -78,15 +77,9 @@
 		<WriteLinesToFile File="$(IntermediateOutputPath)Skylight.Protocols.Selected.cache" Lines="@(ProtocolReference)" Overwrite="true" WriteOnlyWhenDifferent="true" />
 	</Target>
 
-	<Target Name="RetrieveProtocolDlls"
-			AfterTargets="ResolveProtocolReferences"
-			Inputs="$(IntermediateOutputPath)Skylight.Protocols.Selected.cache"
-			Outputs="$(IntermediateOutputPath)Skylight.Protocols.Dlls.cache">
+	<Target Name="RetrieveProtocolDlls" AfterTargets="ResolveProtocolReferences" Inputs="$(IntermediateOutputPath)Skylight.Protocols.Selected.cache" Outputs="$(IntermediateOutputPath)Skylight.Protocols.Dlls.cache">
 
-		<MSBuild Projects="@(ResolvedProtocolReference->'%(ProjectPath)')"
-				 Targets="GetTargetPath"
-				 BuildInParallel="true"
-				 Properties="Configuration=$(Configuration);Platform=$(Platform);HotSwap=True">
+		<MSBuild Projects="@(ResolvedProtocolReference->'%(ProjectPath)')" Targets="GetTargetPath" BuildInParallel="true" Properties="Configuration=$(Configuration);Platform=$(Platform);HotSwap=True">
 
 			<Output TaskParameter="TargetOutputs" ItemName="ProtocolDll" />
 		</MSBuild>
@@ -98,16 +91,9 @@
 		<WriteLinesToFile File="$(IntermediateOutputPath)Skylight.Protocols.Dlls.cache" Lines="@(ProtocolDll)" Overwrite="true" WriteOnlyWhenDifferent="true" />
 	</Target>
 
-	<Target Name="IncrementalBuildProtocols"
-			AfterTargets="BeforeCompile"
-			Condition="'@(ResolvedProtocolReference)' != ''"
-			Inputs="@(ResolvedProtocolReference)"
-			Outputs="@(ResolvedProtocolReference->'%(TouchCachePath)')">
+	<Target Name="IncrementalBuildProtocols" AfterTargets="BeforeCompile" Condition="'@(ResolvedProtocolReference)' != ''" Inputs="@(ResolvedProtocolReference)" Outputs="@(ResolvedProtocolReference->'%(TouchCachePath)')">
 
-		<MSBuild Projects="@(ResolvedProtocolReference->'%(ProjectPath)')"
-				 BuildInParallel="true"
-				 Targets="Restore;Build"
-				 Properties="Configuration=$(Configuration);Platform=$(Platform);HotSwap=True">
+		<MSBuild Projects="@(ResolvedProtocolReference->'%(ProjectPath)')" BuildInParallel="true" Targets="Restore;Build" Properties="Configuration=$(Configuration);Platform=$(Platform);HotSwap=True">
 
 			<Output TaskParameter="TargetOutputs" ItemName="ProtocolAssemblies" />
 		</MSBuild>
@@ -115,10 +101,7 @@
 		<Touch Files="%(ProtocolAssemblies.TouchCachePath)" AlwaysCreate="true" />
 	</Target>
 
-	<Target Name="WriteProtocolLibraryPathAttribute"
-			AfterTargets="IncrementalBuildProtocols"
-			Inputs="$(IntermediateOutputPath)Skylight.Protocols.Dlls.cache"
-			Outputs="$(IntermediateOutputPath)Skylight.Protocols.InternalProtocolLibraryPathAttribute.cs">
+	<Target Name="WriteProtocolLibraryPathAttribute" AfterTargets="IncrementalBuildProtocols" Inputs="$(IntermediateOutputPath)Skylight.Protocols.Dlls.cache" Outputs="$(IntermediateOutputPath)Skylight.Protocols.InternalProtocolLibraryPathAttribute.cs">
 
 		<ReadLinesFromFile File="$(IntermediateOutputPath)Skylight.Protocols.Dlls.cache">
 			<Output TaskParameter="Lines" ItemName="ProtocolDll" />

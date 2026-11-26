@@ -80,7 +80,7 @@ internal sealed class RC4Hex : RC4
 			int firstByte = Unsafe.Add(ref decodingMap, (nuint)reader.ReadByte());
 			int secondByte = Unsafe.Add(ref decodingMap, (nuint)reader.ReadByte());
 
-			writer.WriteByte((byte)((firstByte << 4 | secondByte) ^ this.MoveUp()));
+			writer.WriteByte((byte)(((firstByte << 4) | secondByte) ^ this.MoveUp()));
 		}
 
 		writer.Dispose();

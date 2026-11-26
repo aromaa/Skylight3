@@ -29,14 +29,14 @@ internal sealed class UserManager : IUserManager
 		this.userProfiles = new AsyncCache<int, IUserProfile>(this.InternalLoadUserProfileAsync);
 	}
 
-	public ValueTask<IUserInfo?> GetUserInfoAsync(int id, CancellationToken cancellationToken = default)
+	public ValueTask<IUserInfo?> GetUserInfoAsync(int userId, CancellationToken cancellationToken = default)
 	{
-		return this.userInfos.GetAsync(id);
+		return this.userInfos.GetAsync(userId);
 	}
 
-	public ValueTask<IUserProfile?> GetUserProfileAsync(int id, CancellationToken cancellationToken = default)
+	public ValueTask<IUserProfile?> GetUserProfileAsync(int userId, CancellationToken cancellationToken = default)
 	{
-		return this.userProfiles.GetAsync(id);
+		return this.userProfiles.GetAsync(userId);
 	}
 
 	public Task<IUserProfile?> LoadUserProfileAsync(int userId, CancellationToken cancellationToken = default) => this.InternalLoadUserProfileAsync(userId);

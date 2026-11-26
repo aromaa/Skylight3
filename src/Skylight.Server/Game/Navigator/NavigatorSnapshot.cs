@@ -24,10 +24,10 @@ internal sealed partial class NavigatorSnapshot : VersionedServiceSnapshot, INav
 	public INavigatorCategoryNode PublicRoomsRootNode => this.cache.PublicRoomsRootNode;
 	public INavigatorCategoryNode PrivateRoomsRootNode => this.cache.PrivateRoomsRootNode;
 
-	public bool TryGetNode<T>(int id, [NotNullWhen(true)] out T? node)
+	public bool TryGetNode<T>(int nodeId, [NotNullWhen(true)] out T? node)
 		where T : class, INavigatorNode
 	{
-		if (this.cache.Nodes.TryGetValue(id, out INavigatorNode? value) && value is T valueOfT)
+		if (this.cache.Nodes.TryGetValue(nodeId, out INavigatorNode? value) && value is T valueOfT)
 		{
 			node = valueOfT;
 			return true;
@@ -50,7 +50,7 @@ internal sealed partial class NavigatorSnapshot : VersionedServiceSnapshot, INav
 		return false;
 	}
 
-	public bool TryGetLayout(string id, [NotNullWhen(true)] out IRoomLayout? layout) => this.cache.Layouts.TryGetValue(id, out layout);
+	public bool TryGetLayout(string layoutId, [NotNullWhen(true)] out IRoomLayout? layout) => this.cache.Layouts.TryGetValue(layoutId, out layout);
 
 	private readonly struct Cache(FrozenDictionary<string, IRoomLayout> layouts, FrozenDictionary<int, INavigatorNode> nodes, INavigatorCategoryNode publicRoomsRootNode, INavigatorCategoryNode privateRoomsRootNode)
 	{

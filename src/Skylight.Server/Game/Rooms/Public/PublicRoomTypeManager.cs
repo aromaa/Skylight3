@@ -36,9 +36,9 @@ internal sealed class PublicRoomTypeManager : RoomTypeManager, IRoomTypeManager<
 
 	IEnumerable<IPublicRoomInstance> IRoomTypeManager<IPublicRoomInstance, IPublicRoomInfo, int>.LoadedInstances => this.loadedPublicInstances.Values.Select(i => i.Room);
 
-	public async ValueTask<ICacheReference<IPublicRoomInstance>?> GetInstanceAsync(int instanceId, CancellationToken cancellationToken = default)
+	public async ValueTask<ICacheReference<IPublicRoomInstance>?> GetInstanceAsync(int roomId, CancellationToken cancellationToken = default)
 	{
-		if (this.loadedPublicInstances.TryGetValue(instanceId, out LoadedPublicInstance? loadedInstance))
+		if (this.loadedPublicInstances.TryGetValue(roomId, out LoadedPublicInstance? loadedInstance))
 		{
 			if (loadedInstance.TryAcquireTicket())
 			{
@@ -48,7 +48,7 @@ internal sealed class PublicRoomTypeManager : RoomTypeManager, IRoomTypeManager<
 
 		await using SkylightContext dbContext = await this.dbContextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
-		PublicRoomEntity? publicRoom = await dbContext.PublicRooms.FirstOrDefaultAsync(e => e.Id == instanceId, cancellationToken).ConfigureAwait(false);
+		PublicRoomEntity? publicRoom = await dbContext.PublicRooms.FirstOrDefaultAsync(e => e.Id == roomId, cancellationToken).ConfigureAwait(false);
 		if (publicRoom is null)
 		{
 			return null;
@@ -56,14 +56,14 @@ internal sealed class PublicRoomTypeManager : RoomTypeManager, IRoomTypeManager<
 
 		while (true)
 		{
-			loadedInstance = this.loadedPublicInstances.GetOrAdd(instanceId, static (_, state) => new LoadedPublicInstance(state.RoomManager, state.PublicRoom), (RoomManager: this, PublicRoom: publicRoom));
+			loadedInstance = this.loadedPublicInstances.GetOrAdd(roomId, static (_, state) => new LoadedPublicInstance(state.RoomManager, state.PublicRoom), (RoomManager: this, PublicRoom: publicRoom));
 			if (loadedInstance.TryAcquireTicket())
 			{
 				return new RoomTicket<IPublicRoomInstance, LoadedPublicInstance>(loadedInstance);
 			}
 
 			//This is a rare path. The whole instance was just unloaded, perform remove to ensure we add a new instance.
-			this.loadedPublicInstances.TryRemove(KeyValuePair.Create(instanceId, loadedInstance));
+			this.loadedPublicInstances.TryRemove(KeyValuePair.Create(roomId, loadedInstance));
 		}
 	}
 

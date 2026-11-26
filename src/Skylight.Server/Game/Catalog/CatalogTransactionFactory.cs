@@ -18,13 +18,13 @@ internal sealed class CatalogTransactionFactory(IDbContextFactory<SkylightContex
 
 	private readonly IFurnitureInventoryItemStrategy furnitureInventoryItemStrategy = furnitureInventoryItemStrategy;
 
-	public async Task<ICatalogTransaction> CreateTransactionAsync(IRegistry<ICurrencyType> currencyRegistry, IFurnitureSnapshot furniture, IUser user, string extraData, CancellationToken cancellationToken)
+	public async Task<ICatalogTransaction> CreateTransactionAsync(IRegistry<ICurrencyType> currencyRegistry, IFurnitureSnapshot furnitures, IUser user, string extraData, CancellationToken cancellationToken)
 	{
 		SkylightContext dbContext = await this.dbContextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
 		try
 		{
-			return await this.CreateTransactionAsync(currencyRegistry, furniture, dbContext, user, extraData, cancellationToken).ConfigureAwait(false);
+			return await this.CreateTransactionAsync(currencyRegistry, furnitures, dbContext, user, extraData, cancellationToken).ConfigureAwait(false);
 		}
 		catch
 		{
@@ -34,13 +34,13 @@ internal sealed class CatalogTransactionFactory(IDbContextFactory<SkylightContex
 		}
 	}
 
-	public async Task<ICatalogTransaction> CreateTransactionAsync(IRegistry<ICurrencyType> currencyRegistry, IFurnitureSnapshot furniture, DbConnection connection, IUser user, string extraData, CancellationToken cancellationToken)
+	public async Task<ICatalogTransaction> CreateTransactionAsync(IRegistry<ICurrencyType> currencyRegistry, IFurnitureSnapshot furnitures, DbConnection connection, IUser user, string extraData, CancellationToken cancellationToken)
 	{
 		SkylightContext dbContext = new(new DbContextOptionsBuilder<SkylightContext>().UseNpgsql(connection).Options);
 
 		try
 		{
-			return await this.CreateTransactionAsync(currencyRegistry, furniture, dbContext, user, extraData, cancellationToken).ConfigureAwait(false);
+			return await this.CreateTransactionAsync(currencyRegistry, furnitures, dbContext, user, extraData, cancellationToken).ConfigureAwait(false);
 		}
 		catch
 		{

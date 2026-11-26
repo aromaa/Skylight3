@@ -40,9 +40,9 @@ internal sealed class PrivateRoomTypeManager : RoomTypeManager, IRoomTypeManager
 
 	public IEnumerable<IPrivateRoom> LoadedInstances => this.loadedPrivateRooms.Values.Select(lr => lr.Room).Where(r => r is not null)!;
 
-	public async ValueTask<ICacheReference<IPrivateRoom>?> GetInstanceAsync(int id, CancellationToken cancellationToken)
+	public async ValueTask<ICacheReference<IPrivateRoom>?> GetInstanceAsync(int roomId, CancellationToken cancellationToken)
 	{
-		if (this.loadedPrivateRooms.TryGetValue(id, out LoadedPrivateRoom? loadedRoom))
+		if (this.loadedPrivateRooms.TryGetValue(roomId, out LoadedPrivateRoom? loadedRoom))
 		{
 			if (loadedRoom.TryAcquireTicket())
 			{
@@ -61,10 +61,10 @@ internal sealed class PrivateRoomTypeManager : RoomTypeManager, IRoomTypeManager
 			}
 
 			//This is a rare path. The room was just unloaded, perform remove to ensure we add a new instance.
-			this.loadedPrivateRooms.TryRemove(KeyValuePair.Create(id, loadedRoom));
+			this.loadedPrivateRooms.TryRemove(KeyValuePair.Create(roomId, loadedRoom));
 		}
 
-		ICacheReference<IPrivateRoomInfo>? roomInfoValue = await this.navigatorManager.GetPrivateRoomInfoUnsafeAsync(id, cancellationToken).ConfigureAwait(false);
+		ICacheReference<IPrivateRoomInfo>? roomInfoValue = await this.navigatorManager.GetPrivateRoomInfoUnsafeAsync(roomId, cancellationToken).ConfigureAwait(false);
 		if (roomInfoValue is null)
 		{
 			return null;
@@ -72,7 +72,7 @@ internal sealed class PrivateRoomTypeManager : RoomTypeManager, IRoomTypeManager
 
 		while (true)
 		{
-			loadedRoom = this.loadedPrivateRooms.GetOrAdd(id, static (_, roomManager) => new LoadedPrivateRoom(roomManager), this);
+			loadedRoom = this.loadedPrivateRooms.GetOrAdd(roomId, static (_, roomManager) => new LoadedPrivateRoom(roomManager), this);
 			if (loadedRoom.TryAcquireTicket())
 			{
 				try
@@ -85,14 +85,14 @@ internal sealed class PrivateRoomTypeManager : RoomTypeManager, IRoomTypeManager
 				catch
 				{
 					//Room load failed, remove it. Don't release the ticket however to avoid the room going to the unload queue.
-					this.loadedPrivateRooms.TryRemove(KeyValuePair.Create(id, loadedRoom));
+					this.loadedPrivateRooms.TryRemove(KeyValuePair.Create(roomId, loadedRoom));
 
 					throw;
 				}
 			}
 
 			//This is a rare path. The room was just unloaded, perform remove to ensure we add a new instance.
-			this.loadedPrivateRooms.TryRemove(KeyValuePair.Create(id, loadedRoom));
+			this.loadedPrivateRooms.TryRemove(KeyValuePair.Create(roomId, loadedRoom));
 		}
 	}
 

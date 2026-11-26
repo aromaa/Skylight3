@@ -32,10 +32,10 @@ internal abstract class RoomMap : IRoomMap
 		this.Layout = layout;
 	}
 
-	public bool IsValidLocation(Point2D point) => (uint)point.X < this.Layout.Size.X && (uint)point.Y < this.Layout.Size.Y;
+	public bool IsValidLocation(Point2D location) => (uint)location.X < this.Layout.Size.X && (uint)location.Y < this.Layout.Size.Y;
 
 	public abstract IRoomTile GetTile(int x, int y);
-	public abstract IRoomTile GetTile(Point2D point);
+	public abstract IRoomTile GetTile(Point2D location);
 
 	public abstract IRoomTileSection? FindSection(IRoomTile tile, Point3D target, double z);
 

@@ -96,18 +96,18 @@ internal sealed class User : IUser
 	}
 
 	public IRoomSession GetOrOpenRoomSession(int instanceType, int instanceId) => this.GetOrOpenRoomSession(instanceType, instanceId, out bool _);
-	public IRoomSession GetOrOpenRoomSession(int instanceType, int instanceId, out bool created) => this.GetOrOpenRoomSession(instanceType, instanceId, 0, out created);
+	public IRoomSession GetOrOpenRoomSession(int instanceType, int instanceId, out bool opened) => this.GetOrOpenRoomSession(instanceType, instanceId, 0, out opened);
 	public IRoomSession GetOrOpenRoomSession(int instanceType, int instanceId, int worldId) => this.GetOrOpenRoomSession(instanceType, instanceId, worldId, out bool _);
 
-	public IRoomSession GetOrOpenRoomSession(int instanceType, int instanceId, int worldId, out bool created)
+	public IRoomSession GetOrOpenRoomSession(int instanceType, int instanceId, int worldId, out bool opened)
 	{
 		if (this.roomSession is { } session && session.InstanceType == instanceType && session.InstanceId == instanceId)
 		{
-			created = false;
+			opened = false;
 			return session;
 		}
 
-		created = true;
+		opened = true;
 		return this.OpenRoomSession(instanceType, instanceId, worldId);
 	}
 

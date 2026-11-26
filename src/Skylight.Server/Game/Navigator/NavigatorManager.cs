@@ -88,9 +88,9 @@ internal sealed class NavigatorManager : VersionedLoadableServiceBase<INavigator
 		return builder.BuildAndStartTransaction(this, this.Current);
 	}
 
-	public ValueTask<IPrivateRoomInfo?> GetPrivateRoomInfoAsync(int id, CancellationToken cancellationToken)
+	public ValueTask<IPrivateRoomInfo?> GetPrivateRoomInfoAsync(int roomId, CancellationToken cancellationToken)
 	{
-		return this.roomData.GetAsync(id);
+		return this.roomData.GetAsync(roomId);
 	}
 
 	public ValueTask<ICacheReference<IPrivateRoomInfo>?> GetPrivateRoomInfoUnsafeAsync(int roomId, CancellationToken cancellationToken = default)

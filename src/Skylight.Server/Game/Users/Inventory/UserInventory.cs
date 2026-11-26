@@ -250,8 +250,8 @@ internal sealed class UserInventory : IInventory
 
 	public bool TryGetBadge(string badgeCode, [NotNullWhen(true)] out IBadgeInventoryItem? badge) => this.badges.TryGetValue(badgeCode, out badge);
 
-	public bool TryGetFloorItem(int id, [NotNullWhen(true)] out IFloorInventoryItem? item) => this.floorItems.TryGetValue(id, out item);
-	public bool TryGetWallItem(int id, [NotNullWhen(true)] out IWallInventoryItem? item) => this.wallItems.TryGetValue(id, out item);
+	public bool TryGetFloorItem(int itemId, [NotNullWhen(true)] out IFloorInventoryItem? item) => this.floorItems.TryGetValue(itemId, out item);
+	public bool TryGetWallItem(int itemId, [NotNullWhen(true)] out IWallInventoryItem? item) => this.wallItems.TryGetValue(itemId, out item);
 	public bool TryGetFurnitureItem(int stripId, [NotNullWhen(true)] out IFurnitureInventoryItem? item)
 	{
 		if (stripId < 0)

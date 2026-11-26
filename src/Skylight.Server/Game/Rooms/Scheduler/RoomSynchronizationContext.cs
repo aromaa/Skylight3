@@ -12,8 +12,8 @@ internal sealed class RoomSynchronizationContext : SynchronizationContext
 		this.roomScheduler = roomScheduler;
 	}
 
-	public override void Post(SendOrPostCallback callback, object? state) => this.roomScheduler.PostTask(new WrappedSendOrPostCallback(callback, state));
-	public override void Send(SendOrPostCallback callback, object? state) => this.roomScheduler.PostTaskAsync(new WrappedSendOrPostCallback(callback, state)).Wait();
+	public override void Post(SendOrPostCallback d, object? state) => this.roomScheduler.PostTask(new WrappedSendOrPostCallback(d, state));
+	public override void Send(SendOrPostCallback d, object? state) => this.roomScheduler.PostTaskAsync(new WrappedSendOrPostCallback(d, state)).Wait();
 
 	public override RoomSynchronizationContext CreateCopy() => new(this.roomScheduler);
 

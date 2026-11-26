@@ -48,7 +48,7 @@ internal sealed class PrivateRoomMap : RoomMap, IPrivateRoomMap
 	}
 
 	public override IPrivateRoomTile GetTile(int x, int y) => this.tiles[x, y];
-	public override IPrivateRoomTile GetTile(Point2D point) => this.tiles[point.X, point.Y];
+	public override IPrivateRoomTile GetTile(Point2D location) => this.tiles[location.X, location.Y];
 
 	public override IRoomTileSection? FindSection(IRoomTile tile, Point3D target, double z) => tile.Position.XY == target.XY
 		? tile.FindSection(z, f => f.Kind == this.walkable || f.Kind == this.bed || f.Kind == this.seat)
